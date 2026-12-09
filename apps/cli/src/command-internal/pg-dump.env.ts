@@ -282,3 +282,14 @@ export function expandScript(script: string, env: Record<string, string>): strin
   if (!used) return script;
   return buf + script.slice(i);
 }
+
+const DRY_RUN_REDACTED_ENV_KEYS: ReadonlyArray<string> = ["PGPASSWORD"];
+const DRY_RUN_REDACTED_VALUE = "<redacted>";
+
+export function redactDumpEnv(env: Record<string, string>): Record<string, string> {
+  const redacted = { ...env };
+  for (const key of DRY_RUN_REDACTED_ENV_KEYS) {
+    if (key in redacted) redacted[key] = DRY_RUN_REDACTED_VALUE;
+  }
+  return redacted;
+}

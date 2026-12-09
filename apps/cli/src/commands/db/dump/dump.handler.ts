@@ -29,6 +29,7 @@ import {
   buildRoleDumpEnv,
   buildSchemaDumpEnv,
   expandScript,
+  redactDumpEnv,
 } from "../../../command-internal/pg-dump.env.ts";
 import {
   pgDumpClientExitMessage,
@@ -294,7 +295,7 @@ export const dbDump = Effect.fn("db.dump")(function* (flags: DbDumpFlags) {
     if (flags.dryRun) {
       yield* output.raw("DRY RUN: *only* printing the pg_dump script to console.\n", "stderr");
       yield* output.raw(`Dumping ${mode.verb} from ${db} database...\n`, "stderr");
-      yield* output.raw(`${expandScript(mode.script, modeEnv)}\n`);
+      yield* output.raw(`${expandScript(mode.script, redactDumpEnv(modeEnv))}\n`);
       // Still prints "Dumped schema to <abs>." on dry-run, without creating/truncating
       // the file.
       if (Option.isSome(fileFlag)) {
